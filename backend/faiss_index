@@ -1,9 +1,0 @@
-import faiss
-
-# Path to your FAISS index file
-index_path = "backend/faiss_index"
-
-# Load the index
-index = faiss.read_index(index_path)
-
-print("Number of vectors in the index:", index.ntotal)

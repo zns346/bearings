@@ -1,24 +1,13 @@
-from fastapi import APIRouter, UploadFile
+from fastapi import APIRouter, UploadFile, File
 import pandas as pd
-from app.services.embeddings import EmbeddingGenerator
-from app.services.vector_store import FaissVectorStore
+import os
 
-router = APIRouter()
-embedder = EmbeddingGenerator()
-store = FaissVectorStore()
+router = APIRouter(prefix="/upload")
 
-@router.post("/upload")
-async def upload_excel(file: UploadFile):
-    df = pd.read_excel(file.file)
-    vectors, metas = [], []
-
-    for _, row in df.iterrows():
-        # Create a semantic text description
-        text = f"{row['Bearing Type']} {row['Bearing Sub-Type']} {row['Bearing Number']} {row['Seals/Shields']} {row.get('Application', '')}"
-        vector = embedder.generate(text)
-        meta = row.to_dict()
-        vectors.append(vector)
-        metas.append(meta)
-
-    store.add(vectors, metas)
-    return {"status": "success", "records_added": len(metas)}
+@router.post("/")
+async def upload_excel(file: UploadFile = File(...)):
+    contents = await file.read()
+    path = "backend/data/bearings.xlsx"
+    with open(path, "wb") as f:
+        f.write(contents)
+    return {"status": "uploaded", "file": path}

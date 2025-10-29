@@ -1,16 +1,17 @@
-// frontend/src/api/upload.js
-export async function uploadFile(file, description) {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("description", description);
+const BASE_URL = "http://localhost:8000";
 
-  const response = await fetch("http://127.0.0.1:8000/api/upload", {
+export async function searchBearing(query) {
+  const res = await fetch(`${BASE_URL}/search?query=${query}`);
+  if (!res.ok) throw new Error("Failed to fetch search results");
+  return res.json();
+}
+
+export async function addBearing(data) {
+  const res = await fetch(`${BASE_URL}/add`, {
     method: "POST",
-    body: formData,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
   });
-
-  if (!response.ok) {
-    throw new Error("Upload failed");
-  }
-  return response.json();
+  if (!res.ok) throw new Error("Failed to add bearing");
+  return res.json();
 }

@@ -1,11 +1,10 @@
-import UploadForm from "./components/UploadForm";
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App.jsx";
+import "./index.css";
 
-function App() {
-  return (
-    <div style={{ display: "flex", justifyContent: "center", marginTop: "50px" }}>
-      <UploadForm />
-    </div>
-  );
-}
-
-export default App;
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);

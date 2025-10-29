@@ -1,5 +1,6 @@
 {
     "python.analysis.extraPaths": [
         "./backend/app"
-    ]
+    ],
+    "cmake.sourceDirectory": "/home/trd/BearDB/bearings/backend/vector_engine"
 }

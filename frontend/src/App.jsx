@@ -1,12 +1,6 @@
 import React from "react";
-import BearingSpecification from "./pages/BearingSpecification";
+import BearingSpecification from "./pages/BearingSpecification.jsx";
 
-function App() {
-  return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <BearingSpecification />
-    </div>
-  );
+export default function App() {
+  return <BearingSpecification />;
 }
-
-export default App;

@@ -1,66 +1,20 @@
 import os
 import pandas as pd
-import faiss
-import numpy as np
-from services.embeddings import get_embedding  # Make sure services/embeddings.py exists
+from services.vector_store import VectorStore
 
-# Path to Excel file
-DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
-EXCEL_FILE = os.path.join(DATA_DIR, "bearings.xlsx")
-
-# Columns from your Excel to use for embeddings
-TEXT_COLUMNS = [
-    "Type",
-    "Sub-type",
-    "Part Number",
-    "REF NO.",
-    "SKF NO.",
-    "FAG NO.",
-    "OEM NO.",
-    "Interchangeable"
-]
-
-# FAISS index save path
-INDEX_DIR = os.path.join(os.path.dirname(__file__), "faiss_index")
-os.makedirs(INDEX_DIR, exist_ok=True)
-INDEX_PATH = os.path.join(INDEX_DIR, "bearings.index")
-
-
-def load_data():
-    df = pd.read_excel(EXCEL_FILE)
-    # Check all columns exist
-    for col in TEXT_COLUMNS:
-        if col not in df.columns:
-            raise ValueError(f"Column '{col}' not found in Excel. Available columns: {df.columns.tolist()}")
-    # Combine the selected columns into a single text per row
-    texts = df[TEXT_COLUMNS].astype(str).agg(" | ".join, axis=1).tolist()
-    return texts
-
-
-def create_faiss_index(embeddings):
-    dim = len(embeddings[0])
-    index = faiss.IndexFlatL2(dim)  # L2 distance
-    index.add(np.array(embeddings).astype("float32"))
-    return index
-
+DATA_FILE = "backend/data/bearings.xlsx"
 
 def main():
-    print("Loading Excel data...")
-    texts = load_data()
-    print(f"Loaded {len(texts)} rows.")
-
-    print("Generating embeddings...")
-    embeddings = [get_embedding(t) for t in texts]
-    embeddings = np.array(embeddings).astype("float32")
-    print(f"Generated embeddings shape: {embeddings.shape}")
-
-    print("Creating FAISS index...")
-    index = create_faiss_index(embeddings)
-
-    print(f"Saving FAISS index to {INDEX_PATH} ...")
-    faiss.write_index(index, INDEX_PATH)
-    print("Done.")
-
+    if not os.path.exists(DATA_FILE):
+        raise FileNotFoundError(f"{DATA_FILE} not found")
+    df = pd.read_excel(DATA_FILE)
+    combined_texts = [
+        f"{row['Bearing Type']}|{row['Subtype / Series']}|{row['Other Suffixes']}"
+        for _, row in df.iterrows()
+    ]
+    store = VectorStore()
+    store.add_vectors(combined_texts)
+    print(f"FAISS index built for {len(combined_texts)} bearings.")
 
 if __name__ == "__main__":
     main()

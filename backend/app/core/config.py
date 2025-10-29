@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+DATABASE_URL = "sqlite:///backend/app/db/bearings.db"
 
 class Settings(BaseSettings):
     openai_api_key: str

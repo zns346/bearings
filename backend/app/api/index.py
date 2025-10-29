@@ -1,7 +1,5 @@
 from fastapi import APIRouter
+from .endpoints import router as endpoints_router
 
 router = APIRouter()
-
-@router.get("/health")
-def health():
-    return {"status": "BearDB API is running ✅"}
+router.include_router(endpoints_router)

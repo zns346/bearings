@@ -1,32 +1,26 @@
 import faiss
 import numpy as np
 import os
-import pickle
+from .embeddings import get_embedding
 
-class FaissVectorStore:
-    def __init__(self, dim=384, index_path="faiss_index/bearings.index", metadata_path="faiss_index/meta.pkl"):
-        self.dim = dim
-        self.index_path = index_path
-        self.metadata_path = metadata_path
-        self.metadata = []
+INDEX_DIR = "backend/faiss_index"
+INDEX_FILE = os.path.join(INDEX_DIR, "bearings.index")
 
-        if os.path.exists(index_path):
-            self.index = faiss.read_index(index_path)
-            self.metadata = pickle.load(open(metadata_path, "rb"))
+class VectorStore:
+    def __init__(self):
+        os.makedirs(INDEX_DIR, exist_ok=True)
+        self.dim = 128
+        if os.path.exists(INDEX_FILE):
+            self.index = faiss.read_index(INDEX_FILE)
         else:
-            self.index = faiss.IndexFlatL2(dim)
+            self.index = faiss.IndexFlatIP(self.dim)
 
-    def add(self, vectors, metadatas):
-        self.index.add(np.array(vectors).astype('float32'))
-        self.metadata.extend(metadatas)
-        self.save()
+    def add_vectors(self, texts):
+        vectors = np.array([get_embedding(t) for t in texts], dtype=np.float32)
+        self.index.add(vectors)
+        faiss.write_index(self.index, INDEX_FILE)
 
-    def search(self, query_vector, top_k=5):
-        distances, indices = self.index.search(np.array([query_vector]).astype('float32'), top_k)
-        results = [self.metadata[i] for i in indices[0]]
-        return results
-
-    def save(self):
-        faiss.write_index(self.index, self.index_path)
-        with open(self.metadata_path, "wb") as f:
-            pickle.dump(self.metadata, f)
+    def search(self, query, k=5):
+        vec = get_embedding(query).astype(np.float32).reshape(1, -1)
+        distances, indices = self.index.search(vec, k)
+        return distances, indices

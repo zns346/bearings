@@ -1,9 +1,11 @@
-from .base import Base, engine
-from .models import Bearing
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+import os
 
-def init_db():
-    Base.metadata.create_all(bind=engine)
+DB_FILE = "backend/data/bearings.db"
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_FILE}"
 
-if __name__ == "__main__":
-    init_db()
-    print("DB initialized")
+os.makedirs(os.path.dirname(DB_FILE), exist_ok=True)
+
+engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
